@@ -146,6 +146,22 @@ const tips = [
     "note": "若顯示不完整，可在「常用」開啟自動換列，並調整列高。",
     "source": "https://support.microsoft.com/en-us/accessibility/excel/keyboard-shortcuts-in-excel",
     "platform": "Windows／Mac 桌面版"
+  },
+  {
+    "app": "Excel",
+    "title": "🔗 兩欄合併並保留換行",
+    "scene": "將姓名與聯絡方式合併到同一儲存格，適合聯絡名冊、廠商資料及標籤。",
+    "steps": [
+      "假設 A2 為姓名、B2 為聯絡方式，在 C2 輸入下方公式。",
+      "CHAR(10) 代表換行字元；& 用來串接兩欄文字。",
+      "選取 C 欄，在「常用」開啟「自動換列」，必要時調整列高。",
+      "按 Enter 後，雙擊 C2 右下角填滿控點，或向下拖曳套用公式，逐列核對內容。",
+      "原圖的另一種做法：在公式 =A2&\"\"&B2 的兩個雙引號之間，Windows 按 Alt＋Enter 插入換行。"
+    ],
+    "example": "=A2&CHAR(10)&B2",
+    "note": "來源：使用者提供的「小李教辦公Excel」教學圖。此處補充 CHAR(10) 公式，並提醒開啟自動換列。電話號碼若含前導 0，原始資料應以文字儲存；這是串接內容，不是合併儲存格。",
+    "source": "https://support.microsoft.com/en-us/accessibility/excel/keyboard-shortcuts-in-excel",
+    "platform": "Windows／Mac／網頁版（公式）"
   }
 ];
 let active='全部', toastTimer;
