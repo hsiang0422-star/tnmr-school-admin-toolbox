@@ -31,4 +31,117 @@ function renderFilters(){filters.innerHTML=["全部",...categories].map(c=>'<but
 function render(){const q=search.value.trim().toLowerCase();let shown=0;document.querySelectorAll(".group").forEach(section=>{let local=0;section.querySelectorAll(".card").forEach(card=>{const ok=(selected==="全部"||section.dataset.group===selected)&&card.dataset.search.includes(q);card.hidden=!ok;if(ok){shown++;local++}});section.hidden=local===0});document.querySelector("#summary").textContent="顯示 "+shown+" 個主題";document.querySelector("#empty").style.display=shown?"none":"block"}
 search.addEventListener("input",render);renderFilters();render();
 document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{const url=btn.dataset.url;const original=btn.textContent;const done=()=>{btn.textContent="已複製";setTimeout(()=>btn.textContent=original,1500)};try{await navigator.clipboard.writeText(url);done()}catch(e){const ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();try{document.execCommand("copy");done()}catch(x){btn.textContent="請手動複製";setTimeout(()=>btn.textContent=original,1800)}ta.remove()}}));
-</script></body></html>
+</script><style>
+.edit-btn{display:none;font:inherit;font-size:12px;font-weight:750;padding:4px 10px;border-radius:9px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+body.edit-mode .edit-btn{display:inline-block}
+#editDlg{border:none;border-radius:16px;padding:22px;max-width:520px;width:calc(100% - 32px);box-shadow:0 20px 60px #0004;font-family:inherit;color:var(--ink);background:var(--paper)}
+#editDlg::backdrop{background:#0006}
+#editDlg label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+#editDlg input,#editDlg textarea,#editDlg select{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+#editDlg .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}
+#editDlg button{font:inherit;padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+#editDlg .primary{background:var(--green);color:#fff;border-color:var(--green)}
+#pwMsg{color:#b03a2e;font-size:13px;min-height:1.3em}
+#savedMsg{color:var(--green);font-size:13px;min-height:1.3em}
+</style>
+<dialog id="editDlg" aria-labelledby="dlgTitle">
+  <h3 id="dlgTitle" style="margin:0 0 4px">編輯卡片</h3>
+  <div id="pwBox">
+    <label for="pw">編輯密碼</label>
+    <input id="pw" type="password" autocomplete="off">
+    <div id="pwMsg" role="alert"></div>
+  </div>
+  <div id="fieldBox" hidden>
+    <label for="fTitle">標題</label>
+    <input id="fTitle">
+    <label for="fDesc">用途說明</label>
+    <textarea id="fDesc" rows="3"></textarea>
+    <label for="fGroup">分類</label>
+    <select id="fGroup"></select>
+    <div id="savedMsg" role="status"></div>
+    <label for="fOut">修改內容（可複製傳給工程師寫入）</label>
+    <textarea id="fOut" rows="4" readonly></textarea>
+  </div>
+  <div class="btns">
+    <button type="button" id="btnCancel">關閉</button>
+    <button type="button" id="btnReset" hidden>還原原始內容</button>
+    <button type="button" id="btnUnlock" class="primary">解鎖</button>
+    <button type="button" id="btnSave" class="primary" hidden>儲存</button>
+  </div>
+</dialog>
+<script>
+(()=>{
+const EDIT_HASH='0e7d59173eb6c6cc5b4fb0f9bcf1e4c07ce630a0875c534062475336371fae52';
+const KEY='tnmr-card-edits-v1', OK_KEY='tnmr-edit-ok';
+if(/[?&#]edit\b/.test(location.search+location.hash))document.body.classList.add('edit-mode');
+const $=id=>document.getElementById(id);
+let ov={};try{ov=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){ov={};}
+const cards=[...document.querySelectorAll('.card')];
+cards.forEach(c=>{
+  c.dataset.orig=c.querySelector('h3').textContent.trim();
+  c.dataset.searchOrig=c.dataset.search||'';
+  const b=document.createElement('button');b.type='button';b.className='edit-btn';b.textContent='編輯卡片';
+  b.setAttribute('aria-label','編輯卡片：'+c.dataset.orig);
+  c.querySelector('.card-head').appendChild(b);
+  b.addEventListener('click',()=>openEdit(c));
+});
+function moveTo(c,group){
+  const sec=document.querySelector('.group[data-group="'+group+'"] .grid');
+  if(sec&&c.parentElement!==sec)sec.appendChild(c);
+  c.querySelector('.tag').textContent=group;
+}
+function applyOne(c){
+  const o=ov[c.dataset.orig];
+  const title=(o&&o.title)||c.dataset.orig;
+  const desc=o&&o.desc!=null?o.desc:c.querySelector('h3').nextElementSibling.textContent;
+  const group=(o&&o.group)||c.closest('.group').dataset.group;
+  c.querySelector('h3').textContent=title;
+  c.querySelector('h3').nextElementSibling.textContent=desc;
+  c.dataset.search=c.dataset.searchOrig+' '+title+' '+desc+' '+group;
+  moveTo(c,group);
+}
+cards.forEach(applyOne);
+document.querySelectorAll('.group').forEach(s=>{const sp=s.querySelector('h2 span');if(sp)sp.textContent=s.querySelectorAll('.card').length+' 個主題';});
+if(typeof render==='function')render();
+const dlg=$('editDlg');let cur=null;
+const sha=s=>crypto.subtle.digest('SHA-256',new TextEncoder().encode('campus3d-edit:'+s)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''));
+const unlocked=()=>{try{return sessionStorage.getItem(OK_KEY)===EDIT_HASH;}catch(e){return false;}};
+const categories=["修繕與工程進度","校園安全與空間","校務行政與活動","技能與工具"];
+function fillFields(c){
+  const o=ov[c.dataset.orig]||{};
+  $('fTitle').value=o.title||c.dataset.orig;
+  $('fDesc').value=o.desc!=null?o.desc:c.querySelector('h3').nextElementSibling.textContent;
+  $('fGroup').innerHTML=categories.map(g=>'<option value="'+g+'">'+g+'</option>').join('');
+  $('fGroup').value=o.group||c.closest('.group').dataset.group;
+  $('fOut').value=JSON.stringify(ov,null,1);
+}
+function showFields(){$('pwBox').hidden=true;$('fieldBox').hidden=false;$('btnUnlock').hidden=true;$('btnSave').hidden=false;$('btnReset').hidden=false;fillFields(cur);}
+function openEdit(c){
+  cur=c;$('dlgTitle').textContent='編輯卡片：'+c.dataset.orig;$('savedMsg').textContent='';
+  if(unlocked())showFields();
+  else{$('pwBox').hidden=false;$('fieldBox').hidden=true;$('btnUnlock').hidden=false;$('btnSave').hidden=true;$('btnReset').hidden=true;$('pw').value='';$('pwMsg').textContent='';}
+  dlg.showModal();if(!unlocked())$('pw').focus();
+}
+async function tryUnlock(){
+  const h=await sha($('pw').value);
+  if(h===EDIT_HASH){try{sessionStorage.setItem(OK_KEY,EDIT_HASH);}catch(e){}showFields();}
+  else $('pwMsg').textContent='密碼不正確';
+}
+$('btnUnlock').onclick=tryUnlock;
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryUnlock();}});
+$('btnCancel').onclick=()=>dlg.close();
+$('btnSave').onclick=()=>{
+  if(!cur)return;
+  const orig=cur.dataset.orig;
+  ov[orig]={title:$('fTitle').value.trim()||orig,desc:$('fDesc').value.trim(),group:$('fGroup').value};
+  try{localStorage.setItem(KEY,JSON.stringify(ov));}catch(e){}
+  applyOne(cur);
+  document.querySelectorAll('.group').forEach(s=>{const sp=s.querySelector('h2 span');if(sp)sp.textContent=s.querySelectorAll('.card').length+' 個主題';});
+  if(typeof render==='function')render();
+  fillFields(cur);$('savedMsg').textContent='已儲存（這台裝置）';
+};
+$('btnReset').onclick=()=>{delete ov[cur.dataset.orig];try{localStorage.setItem(KEY,JSON.stringify(ov));}catch(e){}location.reload();};
+})();
+</script>
+
+</body></html>
