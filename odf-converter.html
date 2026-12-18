@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Word DOCX 轉 ODT、Excel XLSX 轉 ODS。檔案在目前裝置的瀏覽器處理，可下載 ODF 文件。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>ODF 文件轉檔｜南特行政工具箱</title>
+<link rel="stylesheet" href="odf-converter.css?v=20261218-1">
+<script src="odf-converter.js?v=20261218-1" defer></script>
+</head>
+<body>
+<a class="skip" href="#converter">跳至轉檔工具</a>
+<header class="top"><a href="index.html">總 <span>南特行政工具箱</span></a><nav aria-label="頁面導覽"><a href="index.html">行政首頁</a><a href="skills.html">技能站</a></nav></header>
+<main class="shell">
+<header class="hero"><div class="eyebrow">文書工具 / OPEN DOCUMENT</div><h1>文件轉 ODF，<br>就在這裡完成。</h1><p>把 Word 轉成 ODT、Excel 轉成 ODS。<br>選好檔案，轉換後直接下載。</p><span class="privacy">● 檔案在你的瀏覽器處理，不上傳伺服器</span><div class="formats" aria-label="支援的轉換格式"><span><b>W</b> DOCX <i>→</i> ODT</span><span><b>X</b> XLSX <i>→</i> ODS</span></div></header>
+<div class="layout"><section class="panel" id="converter" aria-labelledby="convert-title"><div class="section-label">01 / 選擇文件</div><h2 id="convert-title">準備要轉換的檔案</h2><div class="dropzone" id="dropzone"><span class="file-icon" aria-hidden="true">↥</span><p>將文件拖曳到這裡</p><label class="choose" for="fileInput">選擇檔案</label><input id="fileInput" type="file" accept=".docx,.xlsx" aria-label="選擇要轉換的 DOCX 或 XLSX 檔案"><small>一次 1 個檔案，每個最大 20 MB</small></div>
+<div class="selected" id="selected" hidden><span aria-hidden="true">📄</span><div><strong id="fileName"></strong><small id="fileMeta"></small></div><button id="clear" type="button" aria-label="移除已選擇檔案">移除</button></div>
+<button class="primary" id="convert" type="button" disabled>轉換並準備下載 <span aria-hidden="true">→</span></button>
+<p class="status" id="status" role="status" aria-live="polite">請選擇 DOCX 或 XLSX 文件。</p>
+<section class="result" id="result" aria-labelledby="resultTitle" hidden><div class="section-label">02 / 下載文件</div><h2 id="resultTitle">✓ 轉換完成</h2><p id="outputName"></p><a class="download" id="download">下載 ODF 檔案 ↓</a><p class="review">下載後，請核對字型、表格、分頁與公式。複雜排版或 Excel 特殊功能可能出現差異。</p><details id="warningBox" hidden><summary id="warningTitle">轉換提醒</summary><ul id="warnings"></ul></details></section>
+<noscript>請開啟瀏覽器 JavaScript，或使用 LibreOffice「另存新檔」轉換。</noscript></section>
+<aside class="sidebar"><section class="note"><span class="section-label">轉檔小提醒</span><h2>選對格式，少走一步。</h2><dl><dt>文字文件</dt><dd>Word .docx → ODF 文字 .odt</dd><dt>試算表</dt><dd>Excel .xlsx → ODF 試算表 .ods</dd></dl><p>舊版 .doc、.xls 請先另存成 .docx、.xlsx。PDF、簡報與巨集檔目前不提供轉換。</p></section><section class="note small-note"><span class="section-label">有問題時</span><h2>檔案轉不過去？</h2><p>先確認檔案沒有密碼保護；大型文件可拆分處理。版面複雜的公文，也可用 LibreOffice「另存新檔」後檢查。</p><button id="sample" type="button">用範例文件試轉</button></section></aside></div>
+<footer>轉換引擎 <a href="https://github.com/GitHubNewbie0/odf-kit" target="_blank" rel="noopener noreferrer">odf-kit 0.15.0 ↗</a> · <a href="odf-third-party-notices.txt">開源授權</a><br>南特行政工具箱 · 更新 115.12.18</footer>
+</main></body></html>
