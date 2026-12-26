@@ -1,21 +1,28 @@
 (function(){
-const bank=window.OSHA_MOCK||[];
+// 與隨機測驗用同一套資料；格式 [題庫, 章節, 題號, 題幹, 選項, 正解序號(-1=待核對), 頁碼, 待核對資訊, 原題物件]
+const W=window.OSHA_WRONG;
+const TITLES={"practice-1465":"一般業（重要資料）重新排序版（1465題）","practice-300":"甲種業務主管電腦測驗參考試題（300題）","practice-chapter":"一般業務主管參考練習題","practice-metal-1000":"一般甲業題庫（1000題）金屬版"};
+const bank=window.OSHA_MOCK=[];
+for(const x of window.OSHA_BUILD()){
+  const title=TITLES[x.bank]; if(!title) continue;
+  const opts=x.options||(x.pending?x.ref:null); if(!Array.isArray(opts)||opts.length!==4) continue;
+  if(x.pending){bank.push([title,x.topic,x.num,x.question,opts,-1,x.page,[x.answer,x.reason],x]);continue;}
+  const hit=opts.map((o,i)=>W.norm(o)===W.norm(x.answer)?i:-1).filter(i=>i>=0);
+  if(hit.length===1) bank.push([title,x.topic,x.num,x.question,opts,hit[0],x.page,null,x]);
+}
 const $=id=>document.getElementById(id);
 let quiz=[];
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-// 「以上皆是／以上皆非」這類總括選項固定排在最後，其他選項才打亂
-const PINNED=/^\s*(以上|上述|上列|前[三3][者項]|前述|都不|兩者[均皆])/;
-function order(opts){const free=[],last=[];opts.forEach((o,i)=>(PINNED.test(o)?last:free).push(i));return shuffle(free).concat(last);}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
 const srcs=[...new Set(bank.map(x=>x[0]))];
 srcs.forEach(n=>{const o=el("option",n);o.value=n;$("src").appendChild(o);});
 function build(){
   const sel=$("src").value; const n=+$("count").value;
   let pool=bank.filter(x=>!sel||x[0]===sel);
-  shuffle(pool);
-  quiz=pool.slice(0,n).map(x=>{
-    const o=order(x[4]);
-    return {src:x[0],topic:x[1],num:x[2],q:x[3],opts:o.map(i=>x[4][i]),correct:o.indexOf(x[5]),page:x[6],pending:x[7]||null,chosen:null};
+  // 抽題時錯題最多占三成
+  const rows=new Map(pool.map(x=>[x[8],x]));
+  quiz=W.pick(pool.map(x=>x[8]),n).map(q=>rows.get(q)).map(x=>{
+    const o=W.order(x[4]);
+    return {src:x[0],topic:x[1],num:x[2],q:x[3],opts:o.map(i=>x[4][i]),correct:o.indexOf(x[5]),page:x[6],pending:x[7]||null,item:x[8],chosen:null};
   });
   render();
 }
@@ -41,15 +48,18 @@ function render(){
   window.scrollTo({top:0});
 }
 function submit(){
-  let total=0, right=0; const wrong=[], pending=[];
+  let total=0, right=0, added=0, removed=0; const wrong=[], pending=[];
   quiz.forEach((it,i)=>{
     if(it.pending){ pending.push({i,it}); return; }
     total++;
     if(it.chosen===it.correct) right++; else wrong.push({i,it});
+    // 有作答才記錄；空白不收進錯題本
+    if(it.chosen!=null){const w=W.record(it.item,it.chosen===it.correct);if(w&&w.state==="removed")removed++;if(w&&w.state==="added")added++;}
   });
   const pct=total?Math.round(right/total*100):0;
   $("score").textContent=(total?"得分："+right+" / "+total+"（"+pct+" 分）"+(pct>=60?"　達到 60 分及格標準":"　未達 60 分"):"本次都是待核對題目，未計分。")+(pending.length?"　另有 "+pending.length+" 題待核對，不計分。":"");
   const wl=$("wrongList"); wl.innerHTML="";
+  if(added||removed){const p=el("p",(added?"本次 "+added+" 題收入錯題本。":"")+(removed?"有 "+removed+" 題連續答對 5 次，已移出。":"")),a=el("a","　前往錯題本");a.href="osha-wrong.html";p.appendChild(a);wl.appendChild(p);}
   if(!wrong.length){ if(total) wl.appendChild(el("p","計分題全部答對，太棒了！")); }
   else {
     wl.appendChild(el("h2","答錯的題目（"+wrong.length+" 題）"));
