@@ -9,7 +9,7 @@ const status=t=>$('status').textContent=t,el=(tag,text,cls)=>{const n=document.c
  let readerId=null;try{readerId=localStorage.getItem(storageKey)}catch(e){}
  const fragment=new URLSearchParams(location.hash.slice(1)), incoming=fragment.get('reader');
  if(valid(incoming)){readerId=incoming;try{localStorage.setItem(storageKey,incoming)}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
- if(valid(readerId)){const link=$('privateReader');link.href='https://docs.google.com/document/d/'+readerId+'/view';$('readerHint').textContent='免匯入，點上方即可直接開啟私人 Google 文件（需原有學校帳號存取權）。下方數字僅計算本機匯入資料。'}
+ if(valid(readerId)){const link=$('privateReader');link.href='https://docs.google.com/document/d/'+readerId+'/view';$('readerHint').textContent='公開教材可直接閱讀；私人閱讀入口仍使用原有學校帳號存取權。'}
 })();
 const dateToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const id=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
