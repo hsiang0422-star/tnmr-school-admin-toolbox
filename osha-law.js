@@ -7,12 +7,17 @@ const lawUrl=code=>"https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode="+encodeUR
 const normal=s=>String(s).normalize("NFKC").toLowerCase().replace(/[\s\u3000]/g,"").replace(/[－—–]/g,"-").replace(/第(?=\d)/g,"");
 const terms=()=> $("query").value.trim().replace(/第\s*(?=\d)/g,"").replace(/(\d)\s*條/g,"$1條").split(/\s+/).filter(Boolean).map(normal);
 const match=(s,t)=>t.every(k=>normal(s).includes(k));
+function articleIndex(s){
+const out=[s];const parts=s.matchAll(/(?:第)?(\d+(?:-\d+)?)(?:\s*[–—]\s*(\d+(?:-\d+)?))?\s*條/g);
+for(const m of parts){const [start,sub]=m[1].split("-").map(Number);const [end,subEnd]=(m[2]||m[1]).split("-").map(Number);if(!sub&&!subEnd&&end>=start&&end-start<=100){for(let i=start;i<=end;i++)out.push("第"+i+"條")}else if(start===end&&sub&&subEnd&&subEnd-sub<=20){for(let i=sub;i<=subEnd;i++)out.push("第"+start+"-"+i+"條")}else{out.push("第"+m[1]+"條");if(m[2])out.push("第"+m[2]+"條")}}
+return out.join(" ");
+}
 function refresh(){
 const q=terms(),c=$("category").value;let nLaw=0,nTopic=0,nTeacher=0,nRef=0;
 const lawBox=$("laws"),teachBox=$("lectures"),resBox=$("resources");lawBox.replaceChildren();teachBox.replaceChildren();resBox.replaceChildren();
-const teacherMatches=new Set();
+
 laws.forEach(([code,name,cat,date,keys,topics])=>{if(c&&c!==cat)return;
-const found=topics.filter(t=>match([name,cat,date,keys,...t].join(" "),q)); if(!found.length)return; found.forEach(t=>teacherMatches.add("osha-materials/"+t[3]+".pdf"));
+const found=topics.filter(t=>match([name,cat,date,keys,...t,articleIndex(t[0])].join(" "),q)); if(!found.length)return;
 if(kind!=="all"&&kind!=="law")return;
 nLaw++;nTopic+=found.length;const card=el("article",undefined,"group"),head=el("div",undefined,"group-head"),label=el("div");label.append(el("h2",name),el("small",cat+"｜"+date));head.append(label,link("官方全文／條文檢索 ↗",lawUrl(code)));card.append(head);
 const wrap=el("div",undefined,"topics");for(const [article,title,body,pdf] of found){const box=el("div",undefined,"topic");box.append(el("span",article,"tag"),el("h3",title),el("p",body));const links=el("div",undefined,"links");links.append(link("全文核對 ↗",lawUrl(code)));if(pdf)links.append(link("對應老師 PDF ↗","osha-materials/"+pdf+".pdf"));box.append(links);wrap.append(box)}card.append(wrap);lawBox.append(card)});
