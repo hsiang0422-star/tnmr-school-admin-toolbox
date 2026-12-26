@@ -3,7 +3,10 @@ const $=id=>document.getElementById(id), el=(tag,text,cls)=>{const e=document.cr
 const chunks=window.OSHA_QBANK||[], sources=new Map(), records=[],reviews=[];
 for(const chunk of chunks){const {id,title,path,items,review}=chunk;if(!sources.has(id))sources.set(id,{title,path,count:0,topics:new Set()});const src=sources.get(id);for(const item of items){const [topic,num,code,question,answer,page,sourceNote]=item;src.count++;src.topics.add(topic);records.push({id,title,path,topic,num,code,question,answer,page,sourceNote});} for(const [topic,num,page,reason] of review)reviews.push({title,path,topic,num,page,reason});}
 const explanations=window.OSHA_Q_EXPLANATIONS||{}, negativePattern=window.OSHA_Q_NEGATIVE||/$a/;
-const reasonKey=r=>[r.id,r.topic,r.num,r.page,r.code].join("|");
+const baseReasonKey=r=>[r.id,r.topic,r.num,r.page,r.code].join("|");
+const reasonKeyCounts=new Map();
+for(const r of records){const key=baseReasonKey(r);reasonKeyCounts.set(key,(reasonKeyCounts.get(key)||0)+1);}
+const reasonKey=r=>reasonKeyCounts.get(baseReasonKey(r))>1?baseReasonKey(r)+"|"+r.question:baseReasonKey(r);
 for (const r of records) {r.reason=explanations[reasonKey(r)]||"";r.negative=Boolean(r.reason)||negativePattern.test(r.question);}
 const reasonCount=records.filter(r=>r.reason).length, negativeCount=records.filter(r=>r.negative).length;
 $("explanationStats").textContent="否定題 "+negativeCount.toLocaleString("zh-TW")+" 題，"+reasonCount.toLocaleString("zh-TW")+" 題有考點解析，"+(negativeCount-reasonCount).toLocaleString("zh-TW")+" 題原因待核對。";
