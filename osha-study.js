@@ -3,6 +3,14 @@ const $=id=>document.getElementById(id), categories={pdf:['📚','PDF 教材','�
 const views={all:['▦','全部資料','搜尋目前已匯入及新增的個人資料。'],...categories,wrong:['↻','錯題本','重新練習答錯的題目；答對後會移出錯題本。'],quiz:['✓','互動模擬測驗','從個人題庫隨機抽題，完成後計算分數。']};
 let records=[],wrong=new Set(),view=location.hash==='#summary'?'summary':'all',slideIndex=0,editId=null,quiz=null,dirty=false,busy=false;
 const status=t=>$('status').textContent=t,el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n},button=(label,fn,cls='btn')=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b};
+// Optional device-local bookmark. A private document ID is never embedded in the public repo.
+(function configureReader(){
+ const storageKey='tnmr-osha-private-reader-id-v1', valid=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{20,100}$/.test(x);
+ let readerId=null;try{readerId=localStorage.getItem(storageKey)}catch(e){}
+ const fragment=new URLSearchParams(location.hash.slice(1)), incoming=fragment.get('reader');
+ if(valid(incoming)){readerId=incoming;try{localStorage.setItem(storageKey,incoming)}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+ if(valid(readerId)){const link=$('privateReader');link.href='https://docs.google.com/document/d/'+readerId+'/view';$('readerHint').textContent='免匯入，點上方即可直接開啟私人 Google 文件（需原有學校帳號存取權）。下方數字僅計算本機匯入資料。'}
+})();
 const dateToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const id=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 function safeLink(s){if(!s)return '';const u=new URL(s);if(u.protocol!=='https:'||!['drive.google.com','docs.google.com'].includes(u.hostname)||u.username||u.password)throw Error('原檔連結僅接受 HTTPS Google Drive／Docs 網址');return u.href}
