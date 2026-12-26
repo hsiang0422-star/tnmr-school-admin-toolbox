@@ -27,7 +27,7 @@ function applyAudit(r,a){
  if(!r.reason&&r.negative)r.reason="尚未完成網路查證：這題目前只保留教材標示選項，尚未逐題查證官方資料；請勿當成已核定答案。";
  r.index=normal([r.title,r.topic,"第"+r.num+"題","題號"+r.num,r.question,r.answer,r.originalAnswer,r.oldLegalAnswer,r.currentText,r.reason,r.concept,statuses[r.status],r.reasonSources.map(s=>s.label).join(" ")].join(" "));
 }
-for(const r of records)applyAudit(r,answerAudit[reasonKey(r)]);
+for(const r of records){applyAudit(r,answerAudit[reasonKey(r)]);if(window.OSHA_COMPARE?.has({bank:r.id,topic:r.topic,num:r.num,page:r.page,question:r.question}))r.compare=true;}
 for(const a of auditData.review||[]){
  const original=reviews.find(r=>r.path===a.path&&r.topic===a.topic&&r.num===a.num&&r.page===a.page);
  if(!original)continue;
@@ -67,11 +67,14 @@ function card(r){
  if(r.status==="pending"){textBox.append(el("small","現行答案｜尚無唯一可確認選項"),el("strong","⚠ 待核對：不列不確定答案為正解"));}
  else{
   const label=r.supplement?"講義新增考點（現行法規核對）":r.status==="corrected"?(r.negative?"現行應選的錯誤／不符合項目":"現行修正答案"):r.negative?(r.status==="material"?"教材標示應選項（尚未獨立核對）":"考試應選的錯誤／不符合項目"):r.status==="corrected"?"依現行資料修正的答案":r.status==="verified"?"正確答案":"教材標示答案（未完整核對）";
-  textBox.append(el("small",r.compare&&r.status==="verified"?"現行核對答案／觀念":label),el("strong",cleanText(r.currentText||r.answer)));
+  const changed=window.OSHA_COMPARE?.has({bank:r.id,topic:r.topic,num:r.num,page:r.page,question:r.question}),lead=!changed?"":["corrected","verified"].includes(r.status)?"查證答案｜":"網站採用｜";
+  textBox.append(el("small",lead+(r.compare&&r.status==="verified"?"現行核對答案／觀念":label)),el("strong",cleanText(r.currentText||r.answer)));
   if(r.code!==null&&r.code!==undefined){const choice=el("span",String(r.code),"choice");choice.setAttribute("aria-label",(r.status==="corrected"?"修正選項 ":"原題選項 ")+r.code);answer.append(choice);}else if(!r.supplement)textBox.append(el("small","現行答案之原選項代號未確認或不適用"));
  }
  answer.append(textBox);a.append(meta,stem);
- if(r.compare){const old=el("div",undefined,"old-answer");old.append(el("strong","舊題原標答案（僅供比對，不代表現行正解）"));const code=r.originalCode!=null?"選項 "+r.originalCode+"｜":"";old.append(el("p",r.originalAnswer?code+r.originalAnswer:"原卷標記矛盾或尚未核對，請看原 PDF 與解析。"));if(r.oldLegalAnswer){old.append(el("strong","舊法查證結果"),el("p",r.oldLegalAnswer));}a.append(old);}
+ const cmp=window.OSHA_COMPARE?.({bank:r.id,topic:r.topic,num:r.num,page:r.page,question:r.question},null,{originalOnly:true});
+ if(cmp){if(r.oldLegalAnswer){const law=el("div",undefined,"old-answer");law.append(el("strong","舊法查證結果"),el("p",r.oldLegalAnswer));cmp.append(law);}a.append(cmp);}
+ else if(r.compare){const old=el("div",undefined,"old-answer");old.append(el("strong","舊題原標答案（僅供比對，不代表現行正解）"));const code=r.originalCode!=null?"選項 "+r.originalCode+"｜":"";old.append(el("p",r.originalAnswer?code+r.originalAnswer:"原卷標記矛盾或尚未核對，請看原 PDF 與解析。"));if(r.oldLegalAnswer){old.append(el("strong","舊法查證結果"),el("p",r.oldLegalAnswer));}a.append(old);}
  a.append(answer);
  if(r.negative||r.reason||r.concept){
   const isPending=r.status==="pending"||r.reason.startsWith("尚未完成網路查證");

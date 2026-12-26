@@ -48,6 +48,7 @@ function render(){
   $("quiz").hidden=false; $("result").hidden=true; $("setup").hidden=true;
   window.scrollTo({top:0});
 }
+function compare(card,it){const c=window.OSHA_COMPARE?.(it.item,it.item.answer);if(c)card.appendChild(c);}
 function isRight(it){return it.chosen!=null&&W.norm(it.opts[it.chosen])===W.norm(it.opts[it.correct]);}
 function submit(){
   let total=0, right=0, added=0, removed=0; const wrong=[], pending=[];
@@ -71,6 +72,7 @@ function submit(){
       const your = it.chosen==null ? "未作答" : String.fromCharCode(0x2460+it.chosen)+" "+it.opts[it.chosen];
       card.appendChild(el("p","你的答案：" + your));
       card.appendChild(el("p","正確答案："+String.fromCharCode(0x2460+it.correct)+" "+it.opts[it.correct]));
+      compare(card,it);
       card.appendChild(el("p",it.src+"｜第 "+it.num+" 題"+(it.page?"｜原 PDF 第 "+it.page+" 頁":""),"meta"));
       wl.appendChild(card);
     });
@@ -84,6 +86,19 @@ function submit(){
       if(it.opts.length) card.appendChild(el("p","你的答案："+(it.chosen==null?"未作答":String.fromCharCode(0x2460+it.chosen)+" "+it.opts[it.chosen])));
       card.appendChild(el("p",(it.pending[2]?"舊題標示（不列為正解）：":"現行正解：")+it.pending[0]));
       if(it.pending[1]) card.appendChild(el("p","疑義："+it.pending[1]));
+      compare(card,it);
+      card.appendChild(el("p",it.src+"｜第 "+it.num+" 題"+(it.page?"｜原 PDF 第 "+it.page+" 頁":""),"meta"));
+      wl.appendChild(card);
+    });
+  }
+  // 答對的題目若原卷標示與查證答案不同，也要列出來
+  const changed=quiz.map((it,i)=>({i,it})).filter(({it})=>!it.pending&&isRight(it)&&window.OSHA_COMPARE?.has(it.item));
+  if(changed.length){
+    wl.appendChild(el("h2","答對的題目中，原卷標示與查證答案不同（"+changed.length+" 題）"));
+    changed.forEach(({i,it})=>{
+      const card=el("div",null,"qcard");
+      card.appendChild(el("p",(i+1)+". "+it.q,"qn"));
+      compare(card,it);
       card.appendChild(el("p",it.src+"｜第 "+it.num+" 題"+(it.page?"｜原 PDF 第 "+it.page+" 頁":""),"meta"));
       wl.appendChild(card);
     });
