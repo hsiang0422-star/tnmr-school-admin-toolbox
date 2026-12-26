@@ -12,7 +12,7 @@ const normal=s=>String(s).normalize("NFKC").toLowerCase().replace(/[\s\u3000]/g,
 const statuses={verified:"本次官方核對",corrected:"已修正",pending:"待核對",prior:"既有官方考點解析",material:"教材答案・未獨立核對"};
 function applyAudit(r,a){
  const oldReason=explanations[reasonKey(r)]||"", oldSources=explanationSources[reasonKey(r)]||[];
- r.negative=Boolean(oldReason)||negativePattern.test(r.question)||Boolean(a?.negative);
+ r.negative=typeof a?.negative==='boolean'?a.negative:Boolean(oldReason)||negativePattern.test(r.question);
  r.status=a?.status||(oldSources.length?"prior":"material");
  r.reason=a?.reason||oldReason;
  r.reasonSources=a?.refs||oldSources;
