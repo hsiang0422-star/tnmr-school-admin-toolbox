@@ -1,7 +1,7 @@
 (function(){
 // 與隨機測驗用同一套資料；格式 [題庫, 章節, 題號, 題幹, 選項, 正解序號(-1=待核對), 頁碼, 待核對資訊, 原題物件]
 const W=window.OSHA_WRONG;
-const TITLES={"practice-1465":"一般業（重要資料）重新排序版（1465題）","practice-300":"甲種業務主管電腦測驗參考試題（300題）","practice-chapter":"一般業務主管參考練習題","practice-metal-1000":"一般甲業題庫（1000題）金屬版"};
+const TITLES={"practice-1465":"一般業（重要資料）重新排序版（1465題）","practice-300":"甲種業務主管電腦測驗參考試題（300題）","practice-chapter":"一般業務主管參考練習題","practice-metal-1000":"一般甲業題庫（1000題）金屬版","course-supplement-accident":"職安課程講義新增考點｜職災保險及保護法","course-supplement-management":"職安課程講義新增考點｜管理辦法新制"};
 const bank=window.OSHA_MOCK=[];
 for(const x of window.OSHA_BUILD()){
   const title=TITLES[x.bank]; if(!title) continue;
@@ -41,7 +41,7 @@ function render(){
       lab.appendChild(el("span",String.fromCharCode(0x2460+j)+" "+o));
       card.appendChild(lab);
     });
-    card.appendChild(el("p",it.src+"｜第 "+it.num+" 題","meta"));
+    card.appendChild(el("p",it.src+"｜第 "+it.num+" 題"+(it.item.authored?"｜自編練習選項":""),"meta"));
     box.appendChild(card);
   });
   $("quiz").hidden=false; $("result").hidden=true; $("setup").hidden=true;
