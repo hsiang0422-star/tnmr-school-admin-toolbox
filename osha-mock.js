@@ -41,7 +41,7 @@ function render(){
       lab.appendChild(el("span",String.fromCharCode(0x2460+j)+" "+o));
       card.appendChild(lab);
     });
-    card.appendChild(el("p",it.src+"｜第 "+it.num+" 題"+(it.item.authored?"｜自編練習選項":""),"meta"));
+    card.appendChild(el("p",it.src+"｜第 "+it.num+" 題"+(it.item.authored?"｜自編練習選項":"")+(it.item.note?"｜"+it.item.note:""),"meta"));
     box.appendChild(card);
   });
   $("quiz").hidden=false; $("result").hidden=true; $("setup").hidden=true;
