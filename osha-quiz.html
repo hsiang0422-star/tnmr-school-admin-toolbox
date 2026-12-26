@@ -12,12 +12,13 @@ a{color:var(--green);text-underline-offset:4px}.shell{width:min(980px,94%);margi
 button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .unresolved{background:#fff;border:1px solid #e4d1a7;border-radius:10px;padding:12px 14px;margin-bottom:16px}.unresolved summary{cursor:pointer;font-weight:700;color:#59471e}.unresolved select{margin-top:10px}.unresolved p{color:#59471e;font-size:14px}</style></head>
 <body>
-<header class="head"><div class="shell nav"><strong>南特行政工具箱</strong><nav><a href="osha-questions.html">回到題庫速讀</a>　<a href="osha-study.html">職安專區</a></nav></div></header>
+<header class="head"><div class="shell nav"><strong>南特行政工具箱</strong><nav><a href="osha-questions.html">回到題庫速讀</a>　<a href="osha-wrong.html">錯題本</a>　<a href="osha-study.html">職安專區</a></nav></div></header>
 <main class="shell">
 <section class="hero"><div class="eyebrow">甲種職安衛主管課程考照</div><h1>題庫隨機測驗</h1><p>以 1000 題金屬版題庫為主要來源隨機抽題，作答後立即查看正解與來源。</p><div class="stats"><div><b id="total">—</b><span>可測驗題目</span></div><div><b id="sourceCount">—</b><span>題庫來源</span></div><div><b id="score">0</b><span>目前得分</span></div></div></section>
 <section class="panel">
 <div class="controls"><label class="field">題庫來源<select id="source"><option value="">全部測驗題庫</option></select></label><label class="field">測驗題數<select id="length"><option value="10">10 題</option><option value="20">20 題</option><option value="50">50 題</option><option value="100" selected>100 題</option><option value="200">200 題</option><option value="500">500 題</option><option value="1000">1000 題</option></select></label><button class="btn primary" id="start" type="button">開始／重新測驗</button></div>
 </section>
+<p class="notice">答錯的題目會收進<a href="osha-wrong.html">錯題本</a>，之後抽題時最多三成會出錯題；連續答對 5 次就移出。紀錄只存在這台裝置的瀏覽器。</p>
 <p class="notice">題目與正解沿用目前「題庫速讀」的整理資料。完整選項直接呈現原始 PDF 頁面，不使用其他題目的答案拼接選項。法規題仍請對照最新官方法規。</p>
 <details class="unresolved" id="unresolvedPanel"><summary>無法辨識完整選項的題目</summary><p id="unresolvedCount">正在整理…</p><select id="unresolvedPicker"><option value="">選擇要查看的題目</option></select><p id="unresolvedText"></p></details>
 <section class="panel" id="quiz" hidden><div class="question-meta"><span id="counter"></span><span id="bank"></span></div><p class="summary">本題來源：<a id="sourceLink" href="#" target="_blank" rel="noopener noreferrer">開啟原始 PDF</a></p><div class="progress"><i id="bar" style="width:0%"></i></div><article class="question"><h2 id="stem"></h2><div class="choices" id="choices"></div><p class="summary" id="optionNotice">選項來自原始 PDF 的①～④，未使用其他題目答案拼接。</p><div class="feedback" id="feedback" hidden></div></article><div class="actions"><button class="btn primary" id="next" type="button" hidden>下一題</button><button class="btn" id="quit" type="button">結束測驗</button></div></section>
@@ -37,9 +38,11 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 <script src="osha-q-metal-1000-2.js?v=20261227-pg3" defer></script>
 <script src="osha-q-metal-1000-3.js?v=20261227-pg3" defer></script>
 <script src="osha-q-course-supplement.js?v=20261226-course-supplement2" defer></script>
-<script src="osha-q-metal-options.js?v=1227001717" defer></script>
-<script src="osha-q-300-options.js?v=1227001717" defer></script>
-<script src="osha-q-options-bank.js?v=1227001717" defer></script>
+<script src="osha-q-metal-options.js?v=1227002337" defer></script>
+<script src="osha-q-300-options.js?v=1227002337" defer></script>
+<script src="osha-q-options-bank.js?v=1227002337" defer></script>
 <script src="osha-answer-audit.js?v=20261227-pg3" defer></script>
-<script src="osha-quiz.js?v=20261226-visual4" defer></script>
+<script src="osha-wrong-store.js?v=20261227-w1" defer></script>
+<script src="osha-bank.js?v=20261227-w1" defer></script>
+<script src="osha-quiz.js?v=20261227-w1" defer></script>
 </body></html>
