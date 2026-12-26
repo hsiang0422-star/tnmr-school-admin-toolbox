@@ -50,7 +50,7 @@ function render(){
   const x=quiz[index],opts=W.order(x.options).map(i=>x.options[i]);
   $("counter").textContent="第 "+(index+1)+" / "+quiz.length+" 題";
   $("stem").textContent=x.question;
-  $("source").textContent=x.title+"｜第 "+x.num+" 題"+(x.page?"｜PDF 第 "+x.page+" 頁":"")+(x.authored?"｜自編練習選項":"");
+  $("source").textContent=x.title+"｜第 "+x.num+" 題"+(x.page?"｜PDF 第 "+x.page+" 頁":"")+(x.authored?"｜自編練習選項":"")+(x.note?"｜"+x.note:"");
   $("feedback").hidden=true; $("next").hidden=true;
   const box=$("choices"); box.innerHTML="";
   opts.forEach((o,j)=>{
