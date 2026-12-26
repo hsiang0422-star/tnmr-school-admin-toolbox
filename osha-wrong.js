@@ -33,6 +33,7 @@ function refresh(){
     card.appendChild(el("p",e.question,"qn"));
     if(why) card.appendChild(el("p","⚠ "+why,"meta"));
     else card.appendChild(el("p","正確答案："+item.answer));
+    const cmp=window.OSHA_COMPARE?.(item||e,(item||e).answer); if(cmp) card.appendChild(cmp);
     card.appendChild(el("p","答錯 "+e.wrong+" 次｜連續答對 "+(e.streak||0)+" / "+W.NEED+"｜"+e.title+"｜第 "+e.num+" 題"+(e.page?"｜PDF 第 "+e.page+" 頁":""),"meta"));
     const del=el("button","從錯題本移除"); del.type="button";
     del.addEventListener("click",()=>{W.remove(e.key);refresh();});
@@ -68,6 +69,7 @@ function answer(x,value,btn,opts){
   if(!ok) btn.classList.add("miss");
   const note=!w?"":w.state==="removed"?"已連續答對 "+W.NEED+" 次，移出錯題本。":"連續答對 "+w.streak+" / "+W.NEED+" 次。";
   $("feedback").textContent=(ok?"答對了！":"答錯了。正確答案是："+x.answer)+"\n"+note;
+  const c=window.OSHA_COMPARE?.(x,x.answer); if(c) $("feedback").append(c);
   $("feedback").hidden=false; $("next").hidden=false;
   $("next").textContent=index<quiz.length-1?"下一題":"看結果";
 }
