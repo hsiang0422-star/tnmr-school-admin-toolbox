@@ -1,14 +1,15 @@
 (function(){
-// 與隨機測驗用同一套資料；格式 [題庫, 章節, 題號, 題幹, 選項, 正解序號(-1=待核對), 頁碼, 待核對資訊, 原題物件]
+// 與隨機測驗用同一套資料；格式 [題庫, 章節, 題號, 題幹, 選項, 正解序號(-1=不計分), 頁碼, 不計分資訊[答案,疑義,是否待核對], 原題物件]
 const W=window.OSHA_WRONG;
 const TITLES={"practice-1465":"一般業（重要資料）重新排序版（1465題）","practice-300":"甲種業務主管電腦測驗參考試題（300題）","practice-chapter":"一般業務主管參考練習題","practice-metal-1000":"一般甲業題庫（1000題）金屬版","course-supplement-accident":"職安課程講義新增考點｜職災保險及保護法","course-supplement-management":"職安課程講義新增考點｜管理辦法新制"};
 const bank=window.OSHA_MOCK=[];
 for(const x of window.OSHA_BUILD()){
   const title=TITLES[x.bank]; if(!title) continue;
-  const opts=x.options||(x.pending?x.ref:null); if(!Array.isArray(opts)||opts.length!==4) continue;
-  if(x.pending){bank.push([title,x.topic,x.num,x.question,opts,-1,x.page,[x.answer,x.reason],x]);continue;}
+  const opts=x.options||x.ref||[];
+  if(x.pending||!x.options){bank.push([title,x.topic,x.num,x.question,opts,-1,x.page,[x.answer,x.reason,x.pending],x]);continue;}
   const hit=opts.map((o,i)=>W.norm(o)===W.norm(x.answer)?i:-1).filter(i=>i>=0);
-  if(hit.length===1) bank.push([title,x.topic,x.num,x.question,opts,hit[0],x.page,null,x]);
+  // 原卷有重複選項文字時，選到任一個相同文字都算對
+  if(hit.length) bank.push([title,x.topic,x.num,x.question,opts,hit[0],x.page,null,x]);
 }
 const $=id=>document.getElementById(id);
 let quiz=[];
@@ -31,7 +32,7 @@ function render(){
   quiz.forEach((it,i)=>{
     const card=el("div",null,"qcard"); card.id="q"+i;
     card.appendChild(el("p",(i+1)+". "+it.q,"qn"));
-    if(it.pending) card.appendChild(el("p","⚠ 本題待核對，不計分","meta"));
+    if(it.pending) card.appendChild(el("p",it.pending[2]?"⚠ 本題待核對，不計分":it.opts.length?"⚠ 本題不計分：現行答案與原卷選項不完全相符":"⚠ 本題沒有選項，不計分（交卷後顯示答案）","meta"));
     it.opts.forEach((o,j)=>{
       const lab=el("label",null,"opt");
       const r=document.createElement("input"); r.type="radio"; r.name="q"+i; r.value=j;
@@ -47,17 +48,18 @@ function render(){
   $("quiz").hidden=false; $("result").hidden=true; $("setup").hidden=true;
   window.scrollTo({top:0});
 }
+function isRight(it){return it.chosen!=null&&W.norm(it.opts[it.chosen])===W.norm(it.opts[it.correct]);}
 function submit(){
   let total=0, right=0, added=0, removed=0; const wrong=[], pending=[];
   quiz.forEach((it,i)=>{
     if(it.pending){ pending.push({i,it}); return; }
     total++;
-    if(it.chosen===it.correct) right++; else wrong.push({i,it});
+    if(isRight(it)) right++; else wrong.push({i,it});
     // 有作答才記錄；空白不收進錯題本
-    if(it.chosen!=null){const w=W.record(it.item,it.chosen===it.correct);if(w&&w.state==="removed")removed++;if(w&&w.state==="added")added++;}
+    if(it.chosen!=null){const w=W.record(it.item,isRight(it));if(w&&w.state==="removed")removed++;if(w&&w.state==="added")added++;}
   });
   const pct=total?Math.round(right/total*100):0;
-  $("score").textContent=(total?"得分："+right+" / "+total+"（"+pct+" 分）"+(pct>=60?"　達到 60 分及格標準":"　未達 60 分"):"本次都是待核對題目，未計分。")+(pending.length?"　另有 "+pending.length+" 題待核對，不計分。":"");
+  $("score").textContent=(total?"得分："+right+" / "+total+"（"+pct+" 分）"+(pct>=60?"　達到 60 分及格標準":"　未達 60 分"):"本次都是不計分題目。")+(pending.length?"　另有 "+pending.length+" 題不計分。":"");
   const wl=$("wrongList"); wl.innerHTML="";
   if(added||removed){const p=el("p",(added?"本次 "+added+" 題收入錯題本。":"")+(removed?"有 "+removed+" 題連續答對 5 次，已移出。":"")),a=el("a","　前往錯題本");a.href="osha-wrong.html";p.appendChild(a);wl.appendChild(p);}
   if(!wrong.length){ if(total) wl.appendChild(el("p","計分題全部答對，太棒了！")); }
@@ -74,20 +76,20 @@ function submit(){
     });
   }
   if(pending.length){
-    wl.appendChild(el("h2","待核對的題目（"+pending.length+" 題，不計分）"));
+    wl.appendChild(el("h2","不計分的題目（"+pending.length+" 題）"));
     pending.forEach(({i,it})=>{
       const card=el("div",null,"qcard");
       card.appendChild(el("p",(i+1)+". "+it.q,"qn"));
       it.opts.forEach((o,j)=>card.appendChild(el("p",String.fromCharCode(0x2460+j)+" "+o)));
-      card.appendChild(el("p","你的答案："+(it.chosen==null?"未作答":String.fromCharCode(0x2460+it.chosen)+" "+it.opts[it.chosen])));
-      card.appendChild(el("p","舊題標示（不列為正解）："+it.pending[0]));
+      if(it.opts.length) card.appendChild(el("p","你的答案："+(it.chosen==null?"未作答":String.fromCharCode(0x2460+it.chosen)+" "+it.opts[it.chosen])));
+      card.appendChild(el("p",(it.pending[2]?"舊題標示（不列為正解）：":"現行正解：")+it.pending[0]));
       if(it.pending[1]) card.appendChild(el("p","疑義："+it.pending[1]));
       card.appendChild(el("p",it.src+"｜第 "+it.num+" 題"+(it.page?"｜原 PDF 第 "+it.page+" 頁":""),"meta"));
       wl.appendChild(card);
     });
   }
   // mark right/wrong on the quiz cards too
-  quiz.forEach((it,i)=>{ const c=$("q"+i); if(c&&!it.pending) c.className="qcard "+(it.chosen===it.correct?"right":"wrong"); });
+  quiz.forEach((it,i)=>{ const c=$("q"+i); if(c&&!it.pending) c.className="qcard "+(isRight(it)?"right":"wrong"); });
   $("quiz").hidden=true; $("result").hidden=false;
   window.scrollTo({top:0});
 }
