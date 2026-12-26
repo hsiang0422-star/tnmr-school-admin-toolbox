@@ -1,5 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id), el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const cleanText=s=>typeof s==="string"?s.replace(/\s+/g," ").replace(/(?<=[\u3400-\u9fff\uff00-\uffef、。，；：？！「」『』（）《》])\s+(?=[\u3400-\u9fff\uff00-\uffef、。，；：？！「」『』（）《》①②③④])/g,"").replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,"").trim():s;
 const chunks=window.OSHA_QBANK||[], sources=new Map(), records=[],reviews=[];
 for(const chunk of chunks){const {id,title,path,items,review}=chunk;if(!sources.has(id))sources.set(id,{title,path,count:0,topics:new Set()});const src=sources.get(id);for(const item of items){const [topic,num,code,question,answer,page,sourceNote,reason,concept,refs]=item;const supplement=id.startsWith("course-supplement-");src.count++;src.topics.add(topic);records.push({id,title,path,topic,num,code,question,answer,page,sourceNote,reason:reason||"",concept:concept||"",reasonSources:refs,supplement,status:supplement?"verified":undefined});} for(const [topic,num,page,reason] of (review||[]))reviews.push({title,path,topic,num,page,reason});}
 const explanations=window.OSHA_Q_EXPLANATIONS||{}, explanationSources=window.OSHA_Q_EXPLANATION_SOURCES||{}, negativePattern=window.OSHA_Q_NEGATIVE||/$a/;
@@ -61,12 +62,12 @@ function appendRefs(detail,refs){
 function card(r){
  const a=el("article",undefined,"question"),meta=el("div",undefined,"meta");
  meta.append(el("span","第 "+r.num+" 題","number"),el("span",r.title+" ｜ "+r.topic+(r.page?" ｜ PDF 第 "+r.page+" 頁":"")),el("span",statuses[r.status],"auditbadge "+r.status));
- const stem=el("p",r.question,"stem"),answer=el("div",undefined,"answer "+r.status+(r.negative?" negative":""));
+ const stem=el("p",cleanText(r.question),"stem"),answer=el("div",undefined,"answer "+r.status+(r.negative?" negative":""));
  const textBox=el("div",undefined,"answercontent");
  if(r.status==="pending"){textBox.append(el("small","現行答案｜尚無唯一可確認選項"),el("strong","⚠ 待核對：不列不確定答案為正解"));}
  else{
   const label=r.supplement?"講義新增考點（現行法規核對）":r.status==="corrected"?(r.negative?"現行應選的錯誤／不符合項目":"現行修正答案"):r.negative?(r.status==="material"?"教材標示應選項（尚未獨立核對）":"考試應選的錯誤／不符合項目"):r.status==="corrected"?"依現行資料修正的答案":r.status==="verified"?"正確答案":"教材標示答案（未完整核對）";
-  textBox.append(el("small",r.compare&&r.status==="verified"?"現行核對答案／觀念":label),el("strong",r.currentText||r.answer));
+  textBox.append(el("small",r.compare&&r.status==="verified"?"現行核對答案／觀念":label),el("strong",cleanText(r.currentText||r.answer)));
   if(r.code!==null&&r.code!==undefined){const choice=el("span",String(r.code),"choice");choice.setAttribute("aria-label",(r.status==="corrected"?"修正選項 ":"原題選項 ")+r.code);answer.append(choice);}else if(!r.supplement)textBox.append(el("small","現行答案之原選項代號未確認或不適用"));
  }
  answer.append(textBox);a.append(meta,stem);
