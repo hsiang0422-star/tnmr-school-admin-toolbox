@@ -19,7 +19,7 @@ function applyAudit(r,a){
  r.concept=a?.concept||"";
  if(a?.status==="corrected"){r.answer=a.answer;r.code=a.code;}
  if(r.status==="pending"){r.answer="";r.code=null;}
- if(!r.reason&&r.negative)r.reason="錯誤原因待核對：目前僅有教材所標示的答案，尚未取得足夠證據確認此選項錯在哪裡或完整原題選項。";
+ if(!r.reason&&r.negative)r.reason="尚未完成網路查證：這題目前只保留教材標示選項，尚未逐題查證官方資料；請勿當成已核定答案。";
  r.index=normal([r.title,r.topic,"第"+r.num+"題","題號"+r.num,r.question,r.answer,r.reason,r.concept,statuses[r.status],r.reasonSources.map(s=>s.label).join(" ")].join(" "));
 }
 for(const r of records)applyAudit(r,answerAudit[reasonKey(r)]);
@@ -31,8 +31,8 @@ for(const a of auditData.review||[]){
  applyAudit(r,a);records.push(r);
 }
 const audited=records.filter(r=>r.status==="verified"||r.status==="corrected"), pendingRecords=records.filter(r=>r.status==="pending"), negativeCount=records.filter(r=>r.negative).length;
-const negativeExplained=records.filter(r=>r.negative&&r.reason&&!r.reason.startsWith("錯誤原因待核對")&&r.status!=="pending").length;
-$("explanationStats").textContent="本次官方已核對或修正 "+audited.length.toLocaleString("zh-TW")+" 題；否定題 "+negativeCount.toLocaleString("zh-TW")+" 題，其中 "+negativeExplained.toLocaleString("zh-TW")+" 題已有解析（包含教材既有解析），其餘待核對。其他教材答案尚未逐題獨立查證。";
+const negativeExplained=records.filter(r=>r.negative&&r.reason&&!r.reason.startsWith("尚未完成網路查證")&&r.status!=="pending").length;
+$("explanationStats").textContent="累計官方已核對或修正 "+audited.length.toLocaleString("zh-TW")+" 題；否定題 "+negativeCount.toLocaleString("zh-TW")+" 題，其中 "+negativeExplained.toLocaleString("zh-TW")+" 題已有解析（包含教材既有解析），其餘待核對。其他教材答案尚未逐題獨立查證。";
 const link=(label,path,page)=>{const b=el("button",label,"pdfbtn");b.type="button";b.addEventListener("click",()=>openPdf(path,page));return b};
 function openPdf(path,page){const v=$("viewer");$("viewerTitle").textContent="原 PDF"+(page?"｜第 "+page+" 頁":"")+"｜"+decodeURIComponent(path.split("/").pop());$("viewerDl").href=path;$("viewerFrame").src=path+(page?"#page="+page:"");v.hidden=false;v.scrollIntoView({block:"start"});}
 $("viewerClose").addEventListener("click",()=>{$("viewerFrame").removeAttribute("src");$("viewer").hidden=true;});
@@ -45,7 +45,7 @@ $("reviewTitle").textContent="已發現疑義的題目（"+pendingRecords.length
 for(const r of pendingRecords){const item=el("li",r.title+"｜"+r.topic+"｜第 "+r.num+" 題："+r.reason+"　");item.append(link(r.page?"原 PDF 第 "+r.page+" 頁":"原始 PDF",r.path,r.page));$("reviews").append(item);}
 let current=1,found=[],timer;
 const pageSize=40;
-function matches(r){const q=$("query").value.trim(),source=$("source").value,topic=$("topic").value;const status=$("status").value;if(source&&source!==r.id||topic&&topic!==r.topic)return false;if(status==="official"&&!["verified","corrected"].includes(r.status))return false;if(status==="negative"&&!r.negative)return false;if(status==="unresolved"&&r.status!=="pending"&&!(r.negative&&r.reason.startsWith("錯誤原因待核對")))return false;if(status==="material"&&!["prior","material"].includes(r.status))return false;const number=q.match(/^(?:第\s*|題號\s*)?(\d+)\s*(?:題)?$/);if(number)return r.num===Number(number[1]);return q.split(/\s+/).filter(Boolean).every(term=>r.index.includes(normal(term)));}
+function matches(r){const q=$("query").value.trim(),source=$("source").value,topic=$("topic").value;const status=$("status").value;if(source&&source!==r.id||topic&&topic!==r.topic)return false;if(status==="official"&&!["verified","corrected"].includes(r.status))return false;if(status==="negative"&&!r.negative)return false;if(status==="negativeverified"&&(!r.negative||!r.reasonSources.length||r.status==="pending"||r.reason.startsWith("尚未完成網路查證")))return false;if(status==="unresolved"&&r.status!=="pending"&&!(r.negative&&r.reason.startsWith("尚未完成網路查證")))return false;if(status==="material"&&!["prior","material"].includes(r.status))return false;const number=q.match(/^(?:第\s*|題號\s*)?(\d+)\s*(?:題)?$/);if(number)return r.num===Number(number[1]);return q.split(/\s+/).filter(Boolean).every(term=>r.index.includes(normal(term)));}
 function appendRefs(detail,refs){
  if(!refs?.length)return;
  const refBox=el("small","依據：");
@@ -59,15 +59,15 @@ function card(r){
  const textBox=el("div",undefined,"answercontent");
  if(r.status==="pending"){textBox.append(el("strong","⚠ 待核對：不列不確定答案為正解"));}
  else{
-  const label=r.negative?"考試應選的錯誤／不符合項目":r.status==="corrected"?"依現行資料修正的答案":r.status==="verified"?"正確答案":"教材標示答案（未完整核對）";
+  const label=r.negative?(r.status==="material"?"教材標示應選項（尚未獨立核對）":"考試應選的錯誤／不符合項目"):r.status==="corrected"?"依現行資料修正的答案":r.status==="verified"?"正確答案":"教材標示答案（未完整核對）";
   textBox.append(el("small",label),el("strong",r.answer));
   if(r.code!==null&&r.code!==undefined){const choice=el("span",String(r.code),"choice");choice.setAttribute("aria-label","原題選項 "+r.code);answer.append(choice);}else textBox.append(el("small","原選項代號待核對"));
  }
  answer.append(textBox);a.append(meta,stem,answer);
  if(r.negative||r.reason||r.concept){
-  const isPending=r.status==="pending"||r.reason.startsWith("錯誤原因待核對");
+  const isPending=r.status==="pending"||r.reason.startsWith("尚未完成網路查證");
   const detail=el("div",undefined,"explain"+(isPending?" pending":""));
-  detail.append(el("strong",r.status==="pending"?"待核對原因":r.negative?(isPending?"錯誤原因待核對":"錯誤原因與正確觀念"):"核對說明"));
+  detail.append(el("strong",r.status==="pending"?"待核對原因":r.negative?(isPending?"尚未完成網路查證":"錯誤原因與正確觀念"):"核對說明"));
   if(r.reason)detail.append(el("p",r.reason));
   if(r.concept){detail.append(el("strong","正確觀念／現行規定"),el("p",r.concept));}
   appendRefs(detail,r.reasonSources);
@@ -83,3 +83,4 @@ function render(){const pages=Math.max(1,Math.ceil(found.length/pageSize));curre
 function shuffle(list){for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;}
 function search(){current=1;found=records.filter(matches);if($("shuffle").checked)shuffle(found);render();}
 $("query").addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(search,90)});$("source").addEventListener("change",()=>{setTopics();search()});$("topic").addEventListener("change",search);$("status").addEventListener("change",search);$("shuffle").addEventListener("change",search);$("reshuffle").addEventListener("click",()=>{shuffle(found);current=1;render();$("resultsHead").scrollIntoView({block:"start"})});$("reset").addEventListener("click",()=>{$("query").value="";$("source").value="";$("topic").value="";$("status").value="";setTopics();search();$("query").focus()});$("prev").addEventListener("click",()=>{current--;render();$("resultsHead").scrollIntoView({block:"start"})});$("next").addEventListener("click",()=>{current++;render();$("resultsHead").scrollIntoView({block:"start"})});search();
+
