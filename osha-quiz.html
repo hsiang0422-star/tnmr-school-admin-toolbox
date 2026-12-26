@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;base-uri 'none';form-action 'none'">
+<title>職安題庫隨機測驗｜甲種職安衛主管課程考照</title>
+<style>
+:root{--navy:#123b31;--green:#185a42;--pale:#e8f3ed;--line:#d6e1d7;--gold:#c7a55f;--muted:#61766d;--danger:#a63e35}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f1;color:#193d34;font:16px/1.65 "Microsoft JhengHei","Arial Unicode MS",Arial,sans-serif}
+a{color:var(--green);text-underline-offset:4px}.shell{width:min(980px,94%);margin:auto}.head{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold);padding:15px 0}.nav{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.nav strong{font-size:18px}.nav a{color:#fff}.hero,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #1d4d3c0c}.hero{margin:20px 0 16px;padding:clamp(20px,5vw,36px);background:var(--navy);color:#fff}.eyebrow{color:#dfc58f;font-weight:700}.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.2;margin:6px 0 10px}.hero p{margin:0;color:#dcebe3}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}.stats div{background:#28564a;border:1px solid #6c9385;padding:12px;border-radius:10px}.stats b{display:block;font-size:25px;color:#fff}.stats span{font-size:13px;color:#dcebe3}.panel{padding:20px;margin-bottom:16px}.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end}.field{display:grid;gap:5px;font-weight:700;font-size:14px}select,button{font:inherit}select{width:100%;padding:10px;border:1px solid #a6bdb0;border-radius:8px;background:#fff;color:inherit}.btn{border:1px solid #a6bdb0;background:#fff;color:var(--navy);font-weight:700;padding:10px 14px;min-height:44px;border-radius:8px;cursor:pointer}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}.notice{background:#fff8e7;border:1px solid #e4d1a7;border-radius:10px;padding:11px 14px;color:#59471e;font-size:14px;margin-bottom:16px}.progress{height:10px;background:#edf2ee;border-radius:99px;overflow:hidden;margin:10px 0 16px}.progress i{display:block;height:100%;background:var(--green);transition:width .2s}.question-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}.question h2{font-size:22px;line-height:1.5;margin:10px 0 16px}.choices{display:grid;gap:10px}.choice{width:100%;text-align:left;border:1px solid var(--line);background:#fff;padding:13px 15px;border-radius:10px;cursor:pointer;color:inherit}.choice:hover{border-color:var(--green);background:var(--pale)}.choice.correct{background:#e2f2e5;border-color:#378459;color:#164c31}.choice.wrong{background:#fae9e7;border-color:#b85b50;color:#7f2c25}.choice:disabled{cursor:default}.feedback{margin-top:15px;padding:13px;border-radius:10px;background:#f2f3ef;white-space:pre-line}.feedback.good{background:#e2f2e5;color:#164c31}.feedback.bad{background:#fae9e7;color:#7f2c25}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.result{text-align:center;padding:18px}.result h2{font-size:28px;margin:5px}.summary{color:var(--muted)}.hidden{display:none!important}footer{color:var(--muted);font-size:13px;padding:4px 0 34px}@media(max-width:700px){.controls{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.question h2{font-size:19px}}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+</style></head>
+<body>
+<header class="head"><div class="shell nav"><strong>南特行政工具箱</strong><nav><a href="osha-questions.html">回到題庫速讀</a>　<a href="osha-study.html">職安專區</a></nav></div></header>
+<main class="shell">
+<section class="hero"><div class="eyebrow">甲種職安衛主管課程考照</div><h1>題庫隨機測驗</h1><p>從雲端題庫整理資料中隨機抽題，作答後立即查看正解與來源。</p><div class="stats"><div><b id="total">—</b><span>可測驗題目</span></div><div><b id="sourceCount">—</b><span>題庫來源</span></div><div><b id="score">0</b><span>目前得分</span></div></div></section>
+<section class="panel">
+<div class="controls"><label class="field">題庫來源<select id="source"><option value="">全部題庫</option></select></label><label class="field">測驗題數<select id="length"><option value="5">5 題</option><option value="10" selected>10 題</option><option value="20">20 題</option><option value="50">50 題</option></select></label><button class="btn primary" id="start" type="button">開始／重新測驗</button></div>
+</section>
+<p class="notice">題目與正解沿用目前「題庫速讀」的整理資料。原始資料未提供完整選項時，本頁會從同一題庫的其他答案組成練習選項；這些選項是測驗用組合，不代表 PDF 原始排版。法規題仍請對照最新官方法規。</p>
+<section class="panel" id="quiz" hidden><div class="question-meta"><span id="counter"></span><span id="bank"></span></div><div class="progress"><i id="bar" style="width:0%"></i></div><article class="question"><h2 id="stem"></h2><div class="choices" id="choices"></div><div class="feedback" id="feedback" hidden></div></article><div class="actions"><button class="btn primary" id="next" type="button" hidden>下一題</button><button class="btn" id="quit" type="button">結束測驗</button></div></section>
+<section class="panel result hidden" id="result"><h2>測驗完成</h2><p id="resultText"></p><p class="summary" id="resultNote"></p><button class="btn primary" id="restart" type="button">再測一次</button></section>
+<footer>資料來源：Google 雲端硬碟「甲種職安主管課程考照資料」內的題庫 PDF，經現有題庫速讀資料整理。答案可能有舊法或待核對題，請以頁面標示與最新官方法規為準。</footer>
+</main>
+<script src="osha-q-1465-1.js?v=20261226-fullcheck2" defer></script>
+<script src="osha-q-1465-2.js?v=20261226-suffix2" defer></script>
+<script src="osha-q-1465-3.js?v=20261226-suffix2" defer></script>
+<script src="osha-q-1465-4.js?v=20261226-flags39" defer></script>
+<script src="osha-q-300-1.js?v=20261226-bank300" defer></script>
+<script src="osha-q-chapter-1.js?v=20261226-flags39" defer></script>
+<script src="osha-q-chapter-2.js?v=20261226-fireelec2" defer></script>
+<script src="osha-q-chapter-3.js?v=20261226-fireelec2" defer></script>
+<script src="osha-q-chapter-4.js?v=20261226-flags39" defer></script>
+<script src="osha-q-metal-1000-1.js?v=20261226-fullcheck2" defer></script>
+<script src="osha-q-metal-1000-2.js?v=20261226-fullcheck2" defer></script>
+<script src="osha-q-metal-1000-3.js?v=20261226-fullcheck2" defer></script>
+<script src="osha-q-course-supplement.js?v=20261226-course-supplement2" defer></script>
+<script src="osha-quiz.js?v=20261226-drivequiz1" defer></script>
+</body></html>
