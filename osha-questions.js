@@ -4,7 +4,9 @@ const chunks=window.OSHA_QBANK||[], sources=new Map(), records=[],reviews=[];
 for(const chunk of chunks){const {id,title,path,items,review}=chunk;if(!sources.has(id))sources.set(id,{title,path,count:0,topics:new Set()});const src=sources.get(id);for(const item of items){const [topic,num,code,question,answer,page]=item;src.count++;src.topics.add(topic);records.push({id,title,path,topic,num,code,question,answer,page});} for(const [topic,num,page,reason] of review)reviews.push({title,path,topic,num,page,reason});}
 const normal=s=>String(s).normalize("NFKC").toLowerCase().replace(/[\s\u3000]/g,"");
 for(const r of records)r.index=normal([r.title,r.topic,"第"+r.num+"題","題號"+r.num,r.question,r.answer].join(" "));
-const link=(label,path,page)=>{const a=el("a",label);a.href=path+(page?"#page="+page:"");a.target="_blank";a.rel="noopener noreferrer";return a};
+const link=(label,path,page)=>{const b=el("button",label,"pdfbtn");b.type="button";b.addEventListener("click",()=>openPdf(path,page));return b};
+function openPdf(path,page){const v=$("viewer");$("viewerTitle").textContent="原 PDF"+(page?"｜第 "+page+" 頁":"")+"｜"+decodeURIComponent(path.split("/").pop());$("viewerDl").href=path;$("viewerFrame").src=path+(page?"#page="+page:"");v.hidden=false;v.scrollIntoView({block:"start"});}
+$("viewerClose").addEventListener("click",()=>{$("viewerFrame").removeAttribute("src");$("viewer").hidden=true;});
 $("total").textContent=records.length.toLocaleString("zh-TW");$("sourceCount").textContent=sources.size;$("reviewCount").textContent=reviews.length;
 if(chunks.length!==12){$("loadError").hidden=false;$("loadError").textContent="部分題庫載入失敗，請重新整理頁面。目前顯示已成功載入的資料。";}
 for(const [id,src] of sources){const option=el("option",src.title+"（"+src.count+"）");option.value=id;$("source").append(option);$("sources").append(link("原始 PDF："+src.title,src.path));}
