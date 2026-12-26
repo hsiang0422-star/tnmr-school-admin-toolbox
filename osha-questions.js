@@ -32,7 +32,9 @@ for(const a of auditData.review||[]){
 }
 const audited=records.filter(r=>r.status==="verified"||r.status==="corrected"), pendingRecords=records.filter(r=>r.status==="pending"), negativeCount=records.filter(r=>r.negative).length;
 const negativeExplained=records.filter(r=>r.negative&&r.reason&&!r.reason.startsWith("尚未完成網路查證")&&r.status!=="pending").length;
-$("explanationStats").textContent="累計官方已核對或修正 "+audited.length.toLocaleString("zh-TW")+" 題；否定題 "+negativeCount.toLocaleString("zh-TW")+" 題，其中 "+negativeExplained.toLocaleString("zh-TW")+" 題已有解析（包含教材既有解析），其餘待核對。其他教材答案尚未逐題獨立查證。";
+const negativePending=records.filter(r=>r.negative&&r.status==="pending").length;
+const negativeUnsearched=records.filter(r=>r.negative&&r.status!=="pending"&&r.reason.startsWith("尚未完成網路查證")).length;
+$("explanationStats").textContent="累計官方已核對或修正 "+audited.length.toLocaleString("zh-TW")+" 題；否定題 "+negativeCount.toLocaleString("zh-TW")+" 題：已有解析 "+negativeExplained.toLocaleString("zh-TW")+" 題（含教材既有解析）、已查但有疑義 "+negativePending.toLocaleString("zh-TW")+" 題、尚未查證 "+negativeUnsearched.toLocaleString("zh-TW")+" 題。其他教材答案尚未逐題獨立查證。";
 const link=(label,path,page)=>{const b=el("button",label,"pdfbtn");b.type="button";b.addEventListener("click",()=>openPdf(path,page));return b};
 function openPdf(path,page){const v=$("viewer");$("viewerTitle").textContent="原 PDF"+(page?"｜第 "+page+" 頁":"")+"｜"+decodeURIComponent(path.split("/").pop());$("viewerDl").href=path;$("viewerFrame").src=path+(page?"#page="+page:"");v.hidden=false;v.scrollIntoView({block:"start"});}
 $("viewerClose").addEventListener("click",()=>{$("viewerFrame").removeAttribute("src");$("viewer").hidden=true;});
