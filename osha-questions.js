@@ -56,7 +56,7 @@ function matches(r){const q=$("query").value.trim(),source=$("source").value,top
 function appendRefs(detail,refs){
  if(!refs?.length)return;
  const refBox=el("small","依據：");
- for(const s of refs){try{const u=new URL(s.url);if(u.protocol!=="https:"||!/(^|\.)gov\.tw$/.test(u.hostname))continue;const a=el("a",s.label);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";refBox.append(a,document.createTextNode("　"));}catch{}}
+ for(const s of refs){try{const u=new URL(s.url);if(u.protocol!=="https:"||!/(^|\.)(gov\.tw|cdc\.gov|who\.int)$/.test(u.hostname))continue;const a=el("a",s.label);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";refBox.append(a,document.createTextNode("　"));}catch{}}
  detail.append(refBox);
 }
 function card(r){
