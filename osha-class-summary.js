@@ -12,7 +12,10 @@
   const result = $('note-results');
   const picker = $('chapter-picker');
   const sizeKey = 'tnmr-osha-recording-notes-size-v1';
-  const bookmarkKey = 'tnmr-osha-recording-notes-chapter-v1';
+  const notesId = document.body.dataset.notesId || '';
+  const bookmarkKey = 'tnmr-osha-recording-notes-chapter-v1' + (notesId ? '-' + notesId : '');
+  const defaultResult = result.textContent;
+  const reviewLabel = document.body.dataset.reviewLabel || '待核對內容';
   const textIndex = new Map(blocks.map(block => [block, (block.closest('[data-chapter]').dataset.title + '\n' + (block.closest('[data-chapter]').querySelector('.recording-source')?.textContent || '') + '\n' + block.textContent).toLocaleLowerCase()]));
   let priorOpen = null;
   let inputTimer;
@@ -83,7 +86,7 @@
     if (!filtering) priorOpen = null;
     $('no-notes').hidden = visible > 0;
     document.body.classList.toggle('review-active', review.checked);
-    result.textContent = filtering ? `找到 ${visible} 則筆記，分布於 ${visibleChapters} 個段落${review.checked ? '；已篩選待核對內容' : ''}。` : '9段錄音與3項補充資料，完整保留原摘要內容。';
+    result.textContent = filtering ? `找到 ${visible} 則筆記，分布於 ${visibleChapters} 個段落${review.checked ? `；已篩選${reviewLabel}` : ''}。` : defaultResult;
     syncUrl();
   }
   function clear() { search.value = ''; review.checked = false; render(); }
