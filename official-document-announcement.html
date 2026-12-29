@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公文轉公告｜南特行政工具箱</title>
+<style>
+:root{--navy:#123b32;--green:#21634f;--pale:#e8f1e9;--paper:#fffefa;--ink:#20372e;--muted:#557066;--line:#cfddd2;--gold:#bd965b}
+*{box-sizing:border-box}body{margin:0;background:#f0f5f0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Arial Unicode MS",sans-serif;line-height:1.65}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #d4a85f;outline-offset:2px}
+.top{background:var(--navy);border-bottom:2px solid var(--gold);color:#fff}.topin{width:min(1260px,94%);margin:auto;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.mark{width:41px;height:41px;border:1px solid #7b9e8b;display:grid;place-items:center;color:#f0d6a7;font-size:22px;font-weight:800}.brand strong{font-size:19px}.brand small{display:block;color:#dcebe0;font-size:13px}.top nav{display:flex;gap:4px;flex-wrap:wrap}.top nav a{color:#fff;text-decoration:none;padding:8px 11px;min-height:44px;display:flex;align-items:center}.top nav a:hover{background:#285447}
+.shell{width:min(1260px,94%);margin:auto;padding:23px 0 45px}.hero{background:var(--navy);color:#fff;border-radius:8px;padding:25px 30px}.eyebrow{color:#e1c79e;font-size:14px;font-weight:800}.hero h1{margin:3px 0 6px;font-size:clamp(30px,4vw,43px)}.hero p{margin:0;color:#dcebe0}.privacy{display:inline-block;margin-top:13px;background:#204c40;color:#f4e5cc;border:1px solid #628b76;border-radius:99px;padding:5px 10px;font-size:13px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 28px #123b3214}.panel h2{margin:0;color:var(--navy);font-size:21px}.intro{margin:4px 0 14px;color:var(--muted);font-size:14px}
+label{display:grid;gap:5px;font-weight:750;font-size:14px}input,select,textarea{width:100%;border:1px solid #c6d8ca;border-radius:5px;background:#fff;color:var(--ink);padding:10px 11px}textarea{resize:vertical;line-height:1.7}.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}.wide{grid-column:1/-1}#source{min-height:300px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.btn{border:1px solid var(--line);border-radius:5px;padding:8px 12px;min-height:43px;background:#fff;color:var(--green);font-weight:800}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.gold{background:#f4e5cc;color:var(--navy);border-color:#d7b683}.btn.danger{color:#a44d3e}
+.notice{margin-top:11px;background:#fff4df;color:#775328;padding:9px 11px;border-radius:5px;font-size:13px}.facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.fact{background:var(--pale);color:var(--green);padding:4px 9px;border-radius:4px;font-size:13px}.empty{color:var(--muted);font-size:13px}
+.settings{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.settings summary{font-weight:800;color:var(--navy);cursor:pointer;min-height:43px;display:flex;align-items:center}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.check{display:flex;align-items:flex-start;gap:7px;font-weight:600;color:var(--muted)}.check input{width:18px;height:18px;margin-top:3px}.rule{display:grid;grid-template-columns:1fr 22px 1fr 32px;gap:5px;align-items:center;margin:6px 0}.rule button{border:0;background:transparent;color:#9b5548;font-size:20px}.rule-title{font-size:13px;color:var(--muted);margin-top:7px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);margin:12px 0;padding-bottom:8px}.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:5px;padding:8px 10px;min-height:42px;font-size:13px;font-weight:800}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}.outhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.outhead h3{margin:0;color:var(--navy);font-size:18px}.out{min-height:405px;margin-top:9px}.outnote{font-size:12px;color:var(--muted);margin:7px 0 0}footer{margin-top:18px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.out{min-height:300px}}@media(max-width:560px){.topin{flex-wrap:wrap;padding:9px 0}.top nav{width:100%}.shell{padding-top:14px}.hero{padding:19px}.panel{padding:14px}.fields,.checks{grid-template-columns:1fr}.wide{grid-column:auto}.outhead{align-items:flex-start;flex-direction:column}.rule{grid-template-columns:1fr 18px 1fr 30px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin"><a class="brand" href="index.html"><span class="mark">總</span><span><strong>南特行政工具箱</strong><small>國立臺南特殊教育學校 · 總務處</small></span></a><nav aria-label="主要導覽"><a href="index.html">回首頁</a><a href="documents.html">公文工作專區</a></nav></div></header>
+<main class="shell">
+<section class="hero"><div class="eyebrow">文書與公文 · 行政轉換工具</div><h1>公文轉公告</h1><p>把來文整理成簽辦、校內轉知、官網公告、LINE 群組與無聲廣播稿，減少重複改寫。</p><span class="privacy">🔒 內容只在目前瀏覽器處理，不會自動上傳公文</span></section>
+<div class="layout">
+<section class="panel" aria-labelledby="sourceTitle"><h2 id="sourceTitle">① 放入公文原文</h2><p class="intro">可貼上公文文字，也可以匯入 PDF；PDF 會在本機瀏覽器擷取文字。</p>
+<div class="fields"><label>來函單位<input id="issuer" placeholder="例如：教育部國民及學前教育署"></label><label>公告單位<input id="unit" value="國立臺南特殊教育學校"></label><label class="wide">公文原文<textarea id="source" placeholder="請貼上公文原文，例如：&#10;○○機關 函&#10;主旨：……&#10;說明：一、……"></textarea></label></div>
+<div class="actions"><button class="btn gold" id="pdfBtn" type="button">加入 PDF</button><input id="pdfFile" type="file" accept=".pdf,.txt,text/plain,application/pdf" hidden><button class="btn primary" id="convertBtn" type="button">整理並產生文字</button><button class="btn" id="sampleBtn" type="button">載入範例</button><button class="btn danger" id="clearBtn" type="button">清空重來</button></div>
+<div id="status" class="notice" role="status" aria-live="polite">貼上公文後按「整理並產生文字」。</div><div id="facts" class="facts" aria-live="polite"><span class="empty">尚未抓取公文重點</span></div>
+<details class="settings" open><summary>轉換設定</summary><div class="fields"><label>「貴校、貴單位」改成<select id="selfWord"><option>本校</option><option>本單位</option><option value="">不替換</option></select></label><label>校內結尾<select id="ending"><option value="auto">自動判斷</option><option value="周知">一律改為「請周知」</option><option value="原文">保留原文</option><option value="none">刪除</option></select></label><label>段落標題<select id="labelStyle"><option value="full">主旨：　說明：</option><option value="bracket">【主旨】【說明】</option></select></label><label>公告分類<input id="category" placeholder="自動判斷，可修改"></label></div>
+<div class="checks"><label class="check"><input id="shortAfter" type="checkbox">來函單位後面改稱「該校、該署」</label><label class="check"><input id="tagTitle" type="checkbox">官網標題加上分類</label><label class="check"><input id="relay" type="checkbox" checked>校內轉知開頭加「轉知來函單位及日期」</label><label class="check"><input id="indent" type="checkbox" checked>子項目縮排</label><label class="check"><input id="gap" type="checkbox" checked>主旨、說明之間空一行</label><label class="check"><input id="tail" type="checkbox" checked>文末附上附件名稱</label></div>
+<div class="rule-title">自訂替換（由上往下執行）</div><div id="rules"></div><div class="actions"><button class="btn" id="addRule" type="button">新增一條</button><button class="btn" id="resetRules" type="button">恢復預設</button></div></details>
+</section>
+<section class="panel"><h2>② 依對象產生版本</h2><p class="intro">每個版本都可以單獨修改，再按右上角複製。</p><div class="tabs" role="tablist"><button class="tab active" data-tab="sign" type="button">簽辦</button><button class="tab" data-tab="internal" type="button">校內轉知</button><button class="tab" data-tab="web" type="button">官網公告</button><button class="tab" data-tab="line" type="button">LINE 群組</button><button class="tab" data-tab="broadcast" type="button">無聲廣播</button></div><div class="outhead"><h3 id="outTitle">簽辦稿</h3><button class="btn primary" id="copyBtn" type="button">複製目前版本</button></div><textarea id="output" class="out" aria-label="產生的文字"></textarea><p class="outnote">提醒：這是整理初稿，正式公告前請核對日期、網址、附件與承辦單位。</p></section>
+</div><footer>南特行政工具箱 · 公文轉公告 · 文字處理在本機瀏覽器完成</footer></main>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)},active="sign";
+var data={issuer:"",subject:"",desc:"",date:"",urls:[],phone:"",attachment:"",category:"一般"};
+var defaults=[["請{本單位}轉知所屬","請"],["請{本單位}轉知","請"],["敬請惠予協助公告","請協助公告"],["惠請","請"],["臺端","各位"],["台端","各位"],["您","各位"]],rules=[];
+function clean(s){return(s||"").replace(/\r/g,"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim()}
+function normalize(s){return clean(s).replace(/　/g," ").replace(/主旨\s*：/g,"\n主旨：").replace(/說明\s*：/g,"\n說明：")}
+function status(t,k){$("status").textContent=t;$("status").style.background=k==="ok"?"#e8f1e9":k==="error"?"#fdebea":"#fff4df";$("status").style.color=k==="ok"?"#21634f":k==="error"?"#8b3e38":"#775328"}
+function guess(s){var a=[["招生","招生"],["研習|講習","研習"],["會議|開會","會議"],["工程|修繕","工程"],["採購|招標","採購"],["調查|填報","調查"],["活動|典禮|競賽","活動"],["假期|放假|補課","校務"]];for(var i=0;i<a.length;i++)if(new RegExp(a[i][0],"i").test(s))return a[i][1];return"一般"}
+function parse(){
+ var raw=normalize($("source").value),first=raw.split("\n").filter(Boolean)[0]||"",m=raw.match(/主旨：\s*([\s\S]*?)(?=\n?說明：|$)/),d=raw.match(/說明：\s*([\s\S]*)/);
+ data.issuer=$("issuer").value.trim()||first.replace(/\s*(函|書函|公告|通知|令)\s*$/,"").trim()||"來函單位";
+ data.subject=clean(m?m[1]:"")||"（請補上公文主旨）";data.desc=clean(d?d[1]:"").replace(/\s+(?=[一二三四五六七八九十百]+、)/g,"\n")||"（原文未抓到說明內容，請自行補充）";
+ data.date=(raw.match(/(?:\d{2,4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*(?:日|號)|\d{2,3}\/\d{1,2}\/\d{1,2})/)||[""])[0];
+ data.urls=raw.match(/https?:\/\/[^\s，。；)）]+/g)||[];data.phone=(raw.match(/(?:電話|洽詢|聯絡)[^。；\n]*?(?:0\d-\d{7,8}|\d{2,4}-\d{6,8})/)||[""])[0];data.attachment=(raw.match(/(?:檢送|附件|隨文檢附|檢附)[^。\n；;]*/)||[""])[0];data.category=$("category").value.trim()||guess(raw);$("issuer").value=data.issuer;$("category").value=data.category;facts();render();status("已抓取公文重點，請切換版本檢查內容。","ok")
+}
+function facts(){var a=[];if(data.issuer)a.push("來函："+data.issuer);if(data.category)a.push("分類："+data.category);if(data.date)a.push("日期："+data.date);if(data.urls.length)a.push("網址："+data.urls.length+" 個");if(data.phone)a.push("聯絡："+data.phone);$("facts").innerHTML=a.length?a.map(function(x){return"<span class='fact'>"+x+"</span>"}).join(""):"<span class='empty'>尚未抓取公文重點</span>"}
+function replace(s){var out=s,self=$("selfWord").value;out=out.replace(/貴校|貴單位/g,self);rules.forEach(function(r){if(r[0])out=out.split(r[0].replace("{本單位}",self)).join(r[1])});return out}
+function short(s){if(!$("shortAfter").checked)return s;var x=/教育部/.test(data.issuer)?"該署":/政府/.test(data.issuer)?"該府":"該單位";return s.split(data.issuer).join(x)}
+function numbered(s){return $("indent").checked?s.replace(/(^|\n)([一二三四五六七八九十百]+、)/g,"$1　$2"):s}
+function ending(){var e=$("ending").value;if(e==="周知")return"請周知。";if(e==="none")return"";if(e==="原文")return/請查照/.test(data.desc)?"請查照。":"";return/請查照|請辦理/.test(data.desc)?"請周知。":""}
+function labelled(s,d){var l=$("labelStyle").value==="bracket"?["【主旨】","【說明】"]:["主旨：","說明："];return l[0]+s+($("gap").checked?"\n\n":"\n")+l[1]+"\n"+numbered(d)}
+function outputs(){
+ var s=replace(data.subject),d=replace(data.desc),sign="檢陳"+data.issuer+s.replace(/[。．]+$/,"")+"，請核示。";
+ var internal=($("relay").checked?"轉知"+data.issuer+(data.date?" "+data.date:"")+"函\n\n":"")+labelled(s,short(d)),e=ending();if(e)internal+="\n\n"+e;if($("tail").checked&&data.attachment)internal+="\n\n附件："+data.attachment;
+ var webTitle=($("tagTitle").checked?"【"+data.category+"】":"")+s.replace(/[。．；;]+$/,""),web=webTitle+"\n\n"+d;if(data.urls.length)web+="\n\n相關連結："+data.urls.join("、");if(data.phone)web+="\n"+data.phone;if($("tail").checked&&data.attachment)web+="\n\n附件："+data.attachment;
+ var line="【"+data.category+"】"+s.replace(/[。．；;]+$/,"")+"\n"+d;if(data.urls.length)line+="\n連結："+data.urls[0];if(data.phone)line+="\n"+data.phone;
+ var broad="【"+data.category+"】"+s.replace(/[。．；;]+$/,"");if(data.date)broad+="\n時間："+data.date;if(data.urls.length)broad+="\n連結："+data.urls[0];if(data.phone)broad+="\n"+data.phone;
+ return{sign:sign,internal:internal,web:web,line:line,broadcast:clean(broad)}
+}
+function render(){var o=outputs(),key=active==="sign"?"sign":active==="internal"?"internal":active==="web"?"web":active==="line"?"line":"broadcast";$("output").value=o[key];$("outTitle").textContent={sign:"簽辦稿",internal:"校內轉知稿",web:"官網公告稿",line:"LINE 群組稿",broadcast:"無聲廣播稿"}[key]}
+function rulesView(){var box=$("rules");box.innerHTML="";rules.forEach(function(r,i){var row=document.createElement("div");row.className="rule";var a=document.createElement("input"),b=document.createElement("input"),del=document.createElement("button");a.value=r[0];b.value=r[1];del.textContent="×";del.type="button";del.setAttribute("aria-label","刪除替換規則");a.oninput=function(){rules[i][0]=a.value;saveRules();render()};b.oninput=function(){rules[i][1]=b.value;saveRules();render()};del.onclick=function(){rules.splice(i,1);saveRules();rulesView();render()};row.append(a,document.createTextNode("→"),b,del);box.append(row)})}
+function saveRules(){try{localStorage.setItem("tnmr-notice-rules-v1",JSON.stringify(rules))}catch(e){}}
+function loadRules(){try{rules=JSON.parse(localStorage.getItem("tnmr-notice-rules-v1")||"null")}catch(e){}if(!Array.isArray(rules))rules=defaults.map(function(r){return r.slice()});rulesView()}
+function sample(){$("issuer").value="國立臺中教育大學";$("source").value="國立臺中教育大學 函\n主旨：本校116學年度學士班特殊選才入學招生訊息，敬請協助公告並鼓勵所屬踴躍報考，請查照。\n說明：一、本校116學年度學士班特殊選才入學刻正招生中。二、網路報名時間自115年10月27日（星期二）10時至115年11月16日（星期一）24時，報名網址：https://mdpt.ntcu.edu.tw/recruit/signup/。三、檢送本校116學年度學士班特殊選才招生簡章海報1份，敬請惠予協助公告並鼓勵學生踴躍報考。四、相關資訊請參閱招生專區（https://as.ntcu.edu.tw/），或洽詢教務處（電話：04-2218-1009）。";parse()}
+function clearAll(){$("source").value="";$("issuer").value="";$("category").value="";data={issuer:"",subject:"",desc:"",date:"",urls:[],phone:"",attachment:"",category:"一般"};facts();$("output").value="";status("已清空，可以貼入下一份公文。","")}
+document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){active=t.dataset.tab;document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("active",x===t)});render()}})
+;["selfWord","ending","labelStyle","category","shortAfter","tagTitle","relay","indent","gap","tail"].forEach(function(id){$(id).oninput=render;$(id).onchange=render})
+$("convertBtn").onclick=parse;$("sampleBtn").onclick=sample;$("clearBtn").onclick=clearAll;$("pdfBtn").onclick=function(){$("pdfFile").click()};$("pdfFile").onchange=function(){var f=this.files[0];if(!f)return;if(/\.txt$/i.test(f.name)){var r=new FileReader();r.onload=function(){$("source").value=r.result;parse()};r.readAsText(f);return}status("PDF 匯入功能需要載入解析模組；若未成功，請直接複製 PDF 文字貼入。","error")};
+$("copyBtn").onclick=async function(){try{await navigator.clipboard.writeText($("output").value);status("已複製目前版本。","ok")}catch(e){$("output").select();document.execCommand("copy");status("已複製目前版本。","ok")}}
+$("addRule").onclick=function(){rules.push(["",""]);saveRules();rulesView()};$("resetRules").onclick=function(){rules=defaults.map(function(r){return r.slice()});saveRules();rulesView();render()};loadRules();facts();render()
+})();
+</script>
+</body></html>
