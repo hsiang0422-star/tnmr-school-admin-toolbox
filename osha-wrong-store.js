@@ -40,7 +40,17 @@ function pick(pool,n){
   const extra=wrong.slice(first.length,first.length+size-first.length-others.length);
   return shuffle(first.concat(others,extra));
 }
-return{NEED,id,norm,order,shuffle,record,pick,
+// 答對但不熟的題目可手動收錄，保留原有答錯次數。
+function save(x){
+  if(!x||!Array.isArray(x.options))return false;
+  const all=read(),k=id(x);
+  if(!all[k]){
+    all[k]={bank:x.bank,title:x.title,topic:x.topic,num:x.num,page:x.page,question:x.question,options:[...x.options],answer:x.answer,wrong:0,streak:0,at:Date.now(),manual:true};
+    write(all);
+  }
+  return true;
+}
+return{NEED,id,norm,order,shuffle,record,pick,save,has:x=>!!read()[id(x)],
   list:()=>Object.entries(read()).map(([k,v])=>({key:k,...v})),
   count:()=>Object.keys(read()).length,
   remove:k=>{const all=read();delete all[k];write(all)},
